@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FICDE - Auxiliar de Enfermería Módulo 7</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --azul-oscuro: #1f2121;
+            --azul-marino: #134252;
+            --blanco: #ffffff;
+            --naranja: #e68161;
+            --naranja-oscuro: #a84d2f;
+            --gris-claro: #f5f5f5;
+            --gris-borde: #d1d5db;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--gris-claro);
+            color: var(--azul-oscuro);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--azul-marino) 0%, var(--azul-oscuro) 100%);
+            color: var(--blanco);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px 30px;
+            border-radius: 12px;
+        }
+
+        .logo-text {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--blanco);
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .header-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .nav-unidades {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-unidad {
+            padding: 12px 16px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+            text-align: left;
+        }
+
+        .btn-unidad:hover {
+            background: var(--gris-claro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(19,66,82,0.15);
+        }
+
+        .btn-unidad.activo {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            border-color: var(--azul-marino);
+        }
+
+        .contenido-unidad { display: none; }
+        .contenido-unidad.activo { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+        .ejercicio-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 14px;
+            background: var(--blanco);
+            border: 2px solid var(--gris-borde);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .tab-btn:hover { background: var(--gris-claro); }
+        .tab-btn.activo { background: var(--naranja); color: var(--blanco); border-color: var(--naranja); }
+
+        .ejercicio-container {
+            background: var(--blanco);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .ejercicio-titulo {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--azul-marino);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pregunta {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid var(--naranja);
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .pregunta-texto {
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .opciones {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .opcion, .verdadero-falso {
+            padding: 12px 15px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        .opcion:hover:not(:disabled), .verdadero-falso:hover:not(:disabled) {
+            background: var(--gris-claro);
+            transform: translateX(4px);
+        }
+
+        .opcion:disabled, .verdadero-falso:disabled { cursor: not-allowed; }
+
+        .opcion.seleccionada {
+            background: var(--naranja);
+            color: var(--blanco);
+            border-color: var(--naranja);
+        }
+
+        .opcion.correcta {
+            background: #10b981;
+            color: var(--blanco);
+            border-color: #10b981;
+        }
+
+        .opcion.incorrecta {
+            background: #ef4444;
+            color: var(--blanco);
+            border-color: #ef4444;
+        }
+
+        .verdadero-falso.correcta {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #10b981;
+        }
+
+        .verdadero-falso.incorrecta {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+        }
+
+        .respuesta-info {
+            background: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .respuesta-info.mostrar { display: block; }
+
+        .respuesta-info h4 {
+            color: #0284c7;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .respuesta-info p {
+            color: var(--azul-oscuro);
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .botones-ejercicio {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+        }
+
+        .btn-primario {
+            background: var(--naranja);
+            color: var(--blanco);
+        }
+
+        .btn-primario:hover:not(:disabled) {
+            background: var(--naranja-oscuro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(230,129,97,0.3);
+        }
+
+        .btn-primario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-secundario {
+            background: var(--gris-claro);
+            color: var(--azul-oscuro);
+            border: 2px solid var(--gris-borde);
+        }
+
+        .btn-secundario:hover { background: var(--blanco); }
+
+        .contador {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .puntuacion {
+            background: #10b981;
+            color: var(--blanco);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 10px; }
+            .logo-text { font-size: 1.8em; }
+            .header-title { font-size: 1em; }
+            .container { padding: 15px; margin: 15px auto; }
+            .nav-unidades { grid-template-columns: repeat(2,1fr); gap: 10px; }
+            .ejercicio-tabs { grid-template-columns: repeat(2,1fr); }
+            .ejercicio-container { padding: 15px; }
+            .btn-unidad, .tab-btn { font-size: 0.85em; padding: 10px 12px; }
+            .botones-ejercicio { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <div class="logo-text">FICDE</div>
+                <div class="header-title">
+                    Auxiliar de Enfermería - Módulo 7<br>
+                    Cuidados terapéuticos de enfermería
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav-unidades">
+            <button class="btn-unidad activo" data-unidad="0">
+                🧬 Unidad 1: Necesidades fisiológicas
+            </button>
+            <button class="btn-unidad" data-unidad="1">
+                🍽️ Unidad 2: Alimentación
+            </button>
+            <button class="btn-unidad" data-unidad="2">
+                🚽 Unidad 3: Eliminación
+            </button>
+            <button class="btn-unidad" data-unidad="3">
+                🌬️ Unidad 4: Oxigenación
+            </button>
+            <button class="btn-unidad" data-unidad="4">
+                😴 Unidad 5: Reposo y sueño
+            </button>
+            <button class="btn-unidad" data-unidad="5">
+                💊 Unidad 6: Alivio del dolor
+            </button>
+        </div>
+
+        <div id="unidades-contenido"></div>
+    </div>
+
+    <script>
+        const unidadesData = [
+            {
+                nombre: "Unidad 1: Necesidades fisiológicas del paciente",
+                icono: "🧬",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "Según el módulo, una necesidad fundamental se define como:",
+                            opciones: [
+                                "Un deseo secundario del paciente",
+                                "Un elemento requerido para la supervivencia y el mantenimiento de la salud física y mental",
+                                "Un objetivo social relacionado con el trabajo",
+                                "Una preferencia cultural del individuo"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se define como aquel elemento requerido para la supervivencia y el mantenimiento de la salud física y mental. [file:91]"
+                        },
+                        {
+                            pregunta: "En la pirámide de Maslow, las necesidades fisiológicas o básicas incluyen:",
+                            opciones: [
+                                "Reconocimiento, éxito y autoestima",
+                                "Aceptación, amistad e intimidad sexual",
+                                "Alimentación, mantenimiento de salud, respiración, descanso y sexo",
+                                "Seguridad laboral y vivienda"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Maslow incluye alimentación, salud, respiración, descanso y sexo como necesidades fisiológicas básicas. [file:91]"
+                        },
+                        {
+                            pregunta: "Respecto a la necesidad de oxígeno, el módulo afirma que:",
+                            opciones: [
+                                "El ser humano puede estar varias horas sin oxígeno sin daño",
+                                "Es posible vivir sin oxígeno si hay buena hidratación",
+                                "El individuo no puede estar más de 4-5 minutos sin oxígeno sin daño cerebral grave",
+                                "La falta de oxígeno solo afecta a los músculos"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Se indica que en circunstancias normales más de 4–5 minutos sin oxígeno producen daño cerebral grave. [file:91]"
+                        },
+                        {
+                            pregunta: "Una de las responsabilidades clave del auxiliar frente a las necesidades fisiológicas es:",
+                            opciones: [
+                                "Priorizar solo las necesidades sociales",
+                                "Identificar necesidades insatisfechas que requieren asistencia",
+                                "Delegar siempre en la familia",
+                                "Centrarse solo en el diagnóstico médico"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se destaca que el enfermero debe identificar necesidades insatisfechas o que requieren asistencia. [file:91]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "Las necesidades fisiológicas tienen prioridad en enfermería porque son esenciales para la supervivencia.",
+                            respuesta: true,
+                            explicacion: "El módulo aclara que el cuidado de las necesidades fisiológicas tiene prioridad sobre las demás. [file:91]"
+                        },
+                        {
+                            pregunta: "Cuando una persona tiene hambre intensa, suele enfocarse primero en necesidades de autorrealización.",
+                            respuesta: false,
+                            explicacion: "Se explica que cuando falta alimento, toda la vida gira en torno a esa necesidad básica. [file:91]"
+                        },
+                        {
+                            pregunta: "La necesidad de alivio del dolor forma parte de las necesidades fisiológicas analizadas en esta unidad.",
+                            respuesta: true,
+                            explicacion: "El texto la incluye como una de las necesidades básicas (alivio del dolor). [file:91]"
+                        },
+                        {
+                            pregunta: "El auxiliar participa en procedimientos como oxigenoterapia, control de ingesta y balance de líquidos.",
+                            respuesta: true,
+                            explicacion: "Se enumeran tareas del auxiliar vinculadas a oxígeno, líquidos y alimentación. [file:91]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Si me falta, toda tu atención se centra en mí: puedo ser hambre, sed o falta de aire, y estoy en la base de la pirámide. ¿Qué tipo de necesidad soy?",
+                            opciones: ["Necesidad social", "Necesidad fisiológica o básica", "Necesidad de autoestima", "Necesidad de seguridad"],
+                            respuesta: 1,
+                            explicacion: "Maslow sitúa las necesidades fisiológicas como base prioritaria para la supervivencia. [file:91]"
+                        },
+                        {
+                            pregunta: "Trabajo en oxigenoterapia, balance hídrico, alimentación y descanso del paciente. ¿Qué rol profesional describe mejor estas tareas?",
+                            opciones: ["Cirujano", "Auxiliar de Enfermería", "Nutricionista exclusiva", "Paramédico de emergencias"],
+                            respuesta: 1,
+                            explicacion: "El módulo detalla estas funciones como propias del auxiliar de enfermería. [file:91]"
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 2: Necesidad de alimentación",
+                icono: "🍽️",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "La nutrición se define en el módulo como:",
+                            opciones: [
+                                "El simple acto de comer por placer",
+                                "El proceso biológico de asimilación de alimentos y líquidos para funciones vitales",
+                                "La compra y preparación de alimentos",
+                                "Solo el estudio psicológico de los hábitos alimentarios"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se define como el proceso biológico de asimilación de alimentos y líquidos necesarios para funciones vitales. [file:91]"
+                        },
+                        {
+                            pregunta: "Los macronutrientes se caracterizan por:",
+                            opciones: [
+                                "Necesitarse en pequeñas cantidades sin aportar energía",
+                                "Aportar calorías y requerirse en grandes cantidades",
+                                "Ser solo vitaminas y minerales",
+                                "Ser siempre de origen animal"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Macronutrientes (hidratos, grasas, proteínas) se requieren en grandes cantidades y aportan energía. [file:91]"
+                        },
+                        {
+                            pregunta: "La malnutrición secundaria se produce principalmente por:",
+                            opciones: [
+                                "Exceso aislado de azúcar",
+                                "Falta de actividad física",
+                                "Enfermedades que impiden absorber nutrientes aunque la dieta sea adecuada",
+                                "Consumo ocasional de comidas rápidas"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Se indica que la malnutrición secundaria se debe a patologías que impiden la correcta absorción. [file:91]"
+                        },
+                        {
+                            pregunta: "Una dieta líquida completa incluye, además de líquidos puros:",
+                            opciones: [
+                                "Solo agua y té",
+                                "Alimentos sólidos triturados con fibra gruesa",
+                                "Sopas coladas, flanes sencillos, cereales refinados y leche",
+                                "Carnes asadas y verduras crudas"
+                            ],
+                            respuesta: 2,
+                            explicacion: "La dieta líquida completa añade sopas coladas, budines, cereales refinados y leche a los líquidos puros. [file:91]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "Los micronutrientes son vitaminas y minerales necesarios en pequeñas dosis diarias pero indispensables.",
+                            respuesta: true,
+                            explicacion: "Se define micronutriente como vitamina o mineral requerido en pequeñas cantidades pero esencial. [file:91]"
+                        },
+                        {
+                            pregunta: "El agua representa aproximadamente entre el 60 y el 70% del cuerpo del adulto.",
+                            respuesta: true,
+                            explicacion: "El módulo indica ese rango para el contenido de agua corporal en adultos. [file:91]"
+                        },
+                        {
+                            pregunta: "La dieta regular o completa suele excluir fritos y alimentos muy condimentados para facilitar la digestión.",
+                            respuesta: true,
+                            explicacion: "Se explica que la dieta normal evita fritos y comidas muy condimentadas. [file:91]"
+                        },
+                        {
+                            pregunta: "En la atención de enfermería se recomienda apresurar al paciente al alimentarlo para evitar la fatiga.",
+                            respuesta: false,
+                            explicacion: "Entre las reglas se indica no apresurarlo y ofrecer pequeñas raciones. [file:91]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Te alimento por un tubo que puede ir a estómago, duodeno o yeyuno; a veces entro por la nariz y otras por una ostomía. ¿Qué soporte nutricional soy?",
+                            opciones: ["Nutrición parenteral", "Nutrición enteral", "Hidratación oral", "Dieta blanda"],
+                            respuesta: 1,
+                            explicacion: "La nutrición enteral se administra por sondas nasoentéricas o por ostomías como gastrostomía o yeyunostomía. [file:91]"
+                        },
+                        {
+                            pregunta: "Si tu aparato digestivo no funciona o necesita reposo, los nutrientes llegan por una vía venosa central. ¿Qué técnica describe esto?",
+                            opciones: ["Nutrición enteral", "Nutrición parenteral", "Hidratación oral", "Enema evacuante"],
+                            respuesta: 1,
+                            explicacion: "La nutrición parenteral aporta nutrientes por vía intravenosa central cuando el tubo digestivo no puede utilizarse. [file:91]"
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 3: Necesidad de eliminación",
+                icono: "🚽",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "La eliminación se define como:",
+                            opciones: [
+                                "El almacenamiento de nutrientes en el organismo",
+                                "La necesidad de deshacerse de sustancias perjudiciales e inútiles del metabolismo",
+                                "Solo la evacuación de orina",
+                                "Exclusivamente la transpiración"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se define como la necesidad de eliminar sustancias de desecho resultantes del metabolismo. [file:91]"
+                        },
+                        {
+                            pregunta: "Entre las vías principales de eliminación se incluyen:",
+                            opciones: [
+                                "Eliminación intestinal, urinaria, pulmonar y sudoración",
+                                "Solo eliminación urinaria y respiratoria",
+                                "Sudoración exclusiva",
+                                "Salivación y lágrimas"
+                            ],
+                            respuesta: 0,
+                            explicacion: "Se enumeran eliminación intestinal, urinaria, pulmonar, sudoración y otras pérdidas. [file:91]"
+                        },
+                        {
+                            pregunta: "Un signo de estreñimiento según el módulo es:",
+                            opciones: [
+                                "Heces blandas y frecuentes",
+                                "Evacuaciones de 5 a 8 veces al día en lactantes",
+                                "Evacuación de heces duras y poco frecuentes, con dolor abdominal",
+                                "Heces líquidas con calambres"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Se describe estreñimiento como evacuación poco frecuente, heces duras, pequeñas y dolor abdominal. [file:91]"
+                        },
+                        {
+                            pregunta: "Una colostomía se define como:",
+                            opciones: [
+                                "Salida de orina por estoma abdominal",
+                                "Apertura quirúrgica artificial en el colon hacia la pared abdominal para eliminar heces",
+                                "Técnica de enemas terapéuticos",
+                                "Sonda vesical permanente"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La colostomía crea un estoma en la pared abdominal para derivar la eliminación fecal. [file:91]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "El ejercicio físico favorece el peristaltismo intestinal y mejora la eliminación.",
+                            respuesta: true,
+                            explicacion: "Se explica que ejercicio fortalece músculos y estimula el peristaltismo, facilitando la evacuación. [file:91]"
+                        },
+                        {
+                            pregunta: "Los factores emocionales como ira o miedo pueden provocar diarrea al aumentar las ondas peristálticas.",
+                            respuesta: true,
+                            explicacion: "Se menciona que emociones intensas aumentan peristaltismo y pueden ocasionar diarrea. [file:91]"
+                        },
+                        {
+                            pregunta: "La diarrea prolongada no tiene consecuencias sobre la hidratación del paciente.",
+                            respuesta: false,
+                            explicacion: "Se advierte sobre riesgo de deshidratación y necesidad de aumentar líquidos y electrolitos. [file:91]"
+                        },
+                        {
+                            pregunta: "En incontinencia fecal es importante mantener higiene de pañal y registro de evacuaciones.",
+                            respuesta: true,
+                            explicacion: "Las intervenciones incluyen higiene adecuada y registro de frecuencia y características. [file:91]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Puedo ser bolsa de una o dos piezas, recoger heces a través de un estoma y debo proteger la piel del abdomen. ¿Qué dispositivo soy?",
+                            opciones: ["Sonda vesical", "Bolsa de colostomía", "Resucitador manual", "Tensiómetro"],
+                            respuesta: 1,
+                            explicacion: "Las bolsas de colostomía se adhieren alrededor del estoma y recogen las heces. [file:91]"
+                        },
+                        {
+                            pregunta: "Soy la salida quirúrgica de orina por la pared abdominal cuando la vejiga no funciona. ¿Cómo se llama esta ostomía?",
+                            opciones: ["Colostomía", "Urostomía", "Traqueostomía", "Gastrostomía"],
+                            respuesta: 1,
+                            explicacion: "La urostomía deriva la orina al exterior a través de un estoma abdominal. [file:91]"
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 4: Necesidad de oxigenación",
+                icono: "🌬️",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "La oxigenación normal requiere que se cumplan, entre otros, los siguientes procesos:",
+                            opciones: [
+                                "Ventilación, difusión y transporte de oxígeno",
+                                "Solo difusión celular",
+                                "Únicamente el bombeo cardíaco",
+                                "Solo la respiración nasal"
+                            ],
+                            respuesta: 0,
+                            explicacion: "Se describen ventilación, difusión y transporte como pasos clave para que el oxígeno llegue a las células. [file:91]"
+                        },
+                        {
+                            pregunta: "La frecuencia respiratoria normal en adultos es de:",
+                            opciones: [
+                                "6–10 respiraciones por minuto",
+                                "12–20 respiraciones por minuto",
+                                "24–30 respiraciones por minuto",
+                                "30–40 respiraciones por minuto"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El módulo señala FR normal de 12–20 respiraciones por minuto en adultos. [file:91]"
+                        },
+                        {
+                            pregunta: "La saturación de oxígeno normal (oximetría) se considera entre:",
+                            opciones: [
+                                "70–80%",
+                                "80–90%",
+                                "90–94%",
+                                "95–100%"
+                            ],
+                            respuesta: 3,
+                            explicacion: "Se indica saturación de oxígeno normal entre 95 y 100%. [file:91]"
+                        },
+                        {
+                            pregunta: "La bigotera (cánula nasal) se clasifica como:",
+                            opciones: [
+                                "Sistema de oxigenoterapia de bajo flujo",
+                                "Sistema de alto flujo",
+                                "Sistema cerrado",
+                                "Vía aérea artificial"
+                            ],
+                            respuesta: 0,
+                            explicacion: "Se describe la bigotera como el sistema más usado de bajo flujo. [file:91]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "La cianosis es una coloración azulada de la piel asociada a mala oxigenación.",
+                            respuesta: true,
+                            explicacion: "La cianosis se cita como una manifestación de hipoxemia. [file:91]"
+                        },
+                        {
+                            pregunta: "La mascarilla tipo Venturi permite administrar concentraciones altas y controladas de oxígeno.",
+                            respuesta: true,
+                            explicacion: "Se explica que la máscara Venturi es de alto flujo y regula la concentración de oxígeno. [file:91]"
+                        },
+                        {
+                            pregunta: "En oxigenoterapia es irrelevante mantener la higiene bucal y nasal.",
+                            respuesta: false,
+                            explicacion: "Los cuidados generales incluyen aseo constante de cavidad bucal y nasal. [file:91]"
+                        },
+                        {
+                            pregunta: "La aspiración de secreciones debe durar menos de 10 segundos por pasada, con intervalos para que el paciente respire.",
+                            respuesta: true,
+                            explicacion: "Se recomienda aspirar 5–10 segundos y dejar 1–2 minutos entre episodios. [file:91]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Me ajusto a tu nariz y boca, tengo adaptador regulable y utilizo el efecto Venturi para mezclar oxígeno y aire ambiente. ¿Qué dispositivo soy?",
+                            opciones: ["Bigotera", "Máscara simple", "Máscara tipo Venturi", "Tienda de oxígeno"],
+                            respuesta: 2,
+                            explicacion: "La mascarilla Venturi usa un orificio regulable que mezcla oxígeno con aire ambiente. [file:91]"
+                        },
+                        {
+                            pregunta: "Entro por tu boca hasta la tráquea y me conecto al respirador; llevo un pequeño balón (cuff) que se infla para no salir. ¿Qué procedimiento soy?",
+                            opciones: ["Traqueostomía", "Intubación endotraqueal", "Urostomía", "Sonda nasogástrica"],
+                            respuesta: 1,
+                            explicacion: "La intubación endotraqueal introduce un tubo con balón en la tráquea para ventilación mecánica. [file:91]"
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 5: Comodidad, reposo y sueño",
+                icono: "😴",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "El reposo se define en el módulo como:",
+                            opciones: [
+                                "Ausencia total de movimiento físico",
+                                "Sinónimo de descanso o relajación, con liberación de tensión emocional y molestias físicas",
+                                "Solo dormir profundamente",
+                                "Permanecer sentado todo el día"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Reposo se vincula con descanso y liberación de tensión, no necesariamente inactividad absoluta. [file:91]"
+                        },
+                        {
+                            pregunta: "La comodidad se describe como:",
+                            opciones: [
+                                "Falta de dolor únicamente",
+                                "Estado de tranquilidad o bienestar con uno mismo y el entorno",
+                                "Ausencia de enfermedad",
+                                "Solo temperatura adecuada en la habitación"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se define como estado de tranquilidad o bienestar físico y psicológico. [file:91]"
+                        },
+                        {
+                            pregunta: "Un factor que puede alterar el sueño según el módulo es:",
+                            opciones: [
+                                "Hacer ejercicio moderado durante el día",
+                                "Rutinas de sueño regulares",
+                                "Ruidos molestos, luces encendidas y temperaturas inadecuadas",
+                                "Cenar ligero varias horas antes de dormir"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Se citan ruidos, luces, temperatura y dureza de almohadas como factores que alteran el sueño. [file:91]"
+                        },
+                        {
+                            pregunta: "Entre los principales objetivos de la acción de enfermería sobre comodidad y sueño se incluyen:",
+                            opciones: [
+                                "Promover comodidad, reposo y sueño y evitar factores que los impidan",
+                                "Aumentar estímulos nocturnos",
+                                "Eliminar completamente los medicamentos",
+                                "Mantener siempre al paciente despierto"
+                            ],
+                            respuesta: 0,
+                            explicacion: "Se señalan promover comodidad, reposo y sueño y evitar factores que los dificulten. [file:91]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "El sueño es un periodo de disminución de la viveza mental y actividad física que forma parte de un ritmo diario.",
+                            respuesta: true,
+                            explicacion: "El módulo lo define así y señala que ocupa un tercio del tiempo de vida. [file:91]"
+                        },
+                        {
+                            pregunta: "El hambre intensa o la sobrealimentación antes de acostarse pueden dificultar el sueño.",
+                            respuesta: true,
+                            explicacion: "Se indica que hambre o exceso de comida/condimentos pueden impedir dormir. [file:91]"
+                        },
+                        {
+                            pregunta: "La falta de ejercicio durante el día no influye en el descanso nocturno.",
+                            respuesta: false,
+                            explicacion: "Se comenta que músculos cansados favorecen el descanso, y la falta de ejercicio lo dificulta. [file:91]"
+                        },
+                        {
+                            pregunta: "Los problemas comunes del sueño mencionados incluyen insomnio, hipersomnia y narcolepsia.",
+                            respuesta: true,
+                            explicacion: "También se citan sonambulismo, enuresis y terrores nocturnos. [file:91]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Te acompaño cada noche; si hay ruidos, luces y ansiedad, me cuesta llegar. Soy un ritmo diario esencial para que tus células se reparen. ¿Qué soy?",
+                            opciones: ["Dolor", "Sueño", "Ejercicio", "Hambre"],
+                            respuesta: 1,
+                            explicacion: "El sueño se presenta como proceso rítmico diario esencial para recuperación celular. [file:91]"
+                        },
+                        {
+                            pregunta: "Soy el estado en el cual te sientes a gusto contigo mismo y con el ambiente; el personal de enfermería debe protegerme ajustando luz, ruido y postura. ¿Qué concepto soy?",
+                            opciones: ["Comodidad", "Insomnio", "Sedación", "Hipersomnia"],
+                            respuesta: 0,
+                            explicacion: "La comodidad se define como bienestar y es objetivo de los cuidados de enfermería. [file:91]"
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 6: Necesidad de alivio del dolor",
+                icono: "💊",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "La Asociación Internacional para el Estudio del Dolor define el dolor como:",
+                            opciones: [
+                                "Una sensación física objetiva que todos sienten igual",
+                                "Una experiencia sensorial y emocional desagradable asociada a lesión tisular real o potencial",
+                                "Solo una reacción exagerada del paciente",
+                                "Un síntoma exclusivamente físico sin componente emocional"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se cita la definición como experiencia sensorial y emocional desagradable ligada a lesión real o potencial. [file:91]"
+                        },
+                        {
+                            pregunta: "Según McCaffery, el dolor es:",
+                            opciones: [
+                                "Lo que el profesional considera grave",
+                                "Lo que el paciente dice que es",
+                                "Lo que muestran siempre las pruebas de laboratorio",
+                                "Solo lo que se observa en el examen físico"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se menciona la definición: “Dolor es lo que el paciente dice que es”. [file:91]"
+                        },
+                        {
+                            pregunta: "Una acción de enfermería recomendada frente al dolor es:",
+                            opciones: [
+                                "Usar placebos para comprobar si el dolor es real",
+                                "Decirle al paciente que aguante porque no es tan grave",
+                                "Administrar analgésicos pautados a horas fijas según la vida media del fármaco",
+                                "Evitar registrar efectos secundarios"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Se aconseja anticiparse al dolor con analgésicos a horas fijas y evitar el uso de placebos. [file:91]"
+                        },
+                        {
+                            pregunta: "Entre las medidas no farmacológicas recomendadas se encuentran:",
+                            opciones: [
+                                "Aislar al paciente y suspender toda comunicación",
+                                "Estimulación cutánea, técnicas de relajación y cambios de posición",
+                                "Solo restricción absoluta de movimiento",
+                                "Incrementar ruidos para distraer"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se enumeran calor, frío, masaje, relajación, respiración y posturas como medidas complementarias. [file:91]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "El dolor es una experiencia subjetiva influida por factores físicos, psicológicos, sociales y espirituales.",
+                            respuesta: true,
+                            explicacion: "Se habla de “dolor total” que integra componentes físicos y no físicos. [file:91]"
+                        },
+                        {
+                            pregunta: "El personal de enfermería debe creer al paciente cuando describe su dolor y evitar juicios.",
+                            respuesta: true,
+                            explicacion: "Se insisten en evitar frases que minimicen el dolor y en creer su reporte. [file:91]"
+                        },
+                        {
+                            pregunta: "Decirle al paciente que ya no se puede hacer nada más para aliviar su dolor ayuda a disminuir su desesperanza.",
+                            respuesta: false,
+                            explicacion: "Se desaconsejan frases de desesperanza como “no puedo hacer nada más”. [file:91]"
+                        },
+                        {
+                            pregunta: "La familia puede ser un recurso importante de apoyo en el manejo del dolor.",
+                            respuesta: true,
+                            explicacion: "Se recomienda incluir a la familia, informar y potenciar su rol de apoyo. [file:91]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "No siempre puedo eliminarme por completo, pero con analgésicos, apoyo emocional y distracciones puedo volverte más tolerable. ¿Qué sensación soy?",
+                            opciones: ["Sueño", "Dolor", "Hambre", "Sed"],
+                            respuesta: 1,
+                            explicacion: "El módulo se centra en aliviar el dolor y mejorar su tolerancia, aunque no siempre se elimina. [file:91]"
+                        },
+                        {
+                            pregunta: "Soy una técnica simple: con calor, frío o masaje en la piel modifico la señal que llega al cerebro y te ayudo a sentir menos dolor. ¿Cómo se llama este recurso?",
+                            opciones: ["Estimulación cutánea", "Sedación profunda", "Traqueostomía", "Oxigenoterapia"],
+                            respuesta: 0,
+                            explicacion: "La estimulación cutánea se propone como medida complementaria (frío, calor, masaje). [file:91]"
+                        }
+                    ]
+                }
+            }
+        ];
+
+        let unidadActual = 0;
+        let tipoEjercicioActual = "multipleChoice";
+        let indiceEjercicio = 0;
+        let respuestasUsuario = [];
+        let puntuacion = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderizarUnidades();
+            renderizarEjercicio();
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, index) => {
+                btn.addEventListener('click', function() {
+                    cambiarUnidad(index);
+                });
+            });
+        });
+
+        function renderizarUnidades() {
+            const contenedor = document.getElementById('unidades-contenido');
+            contenedor.innerHTML = '';
+
+            unidadesData.forEach((unidad, idx) => {
+                const div = document.createElement('div');
+                div.className = `contenido-unidad ${idx === unidadActual ? 'activo' : ''}`;
+                div.id = `unidad-${idx}`;
+                div.innerHTML = `
+                    <div class="ejercicio-tabs">
+                        <button class="tab-btn ${tipoEjercicioActual === 'multipleChoice' ? 'activo' : ''}" data-tipo="multipleChoice">
+                            ✓ Múltiple Opción
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'verdaderoFalso' ? 'activo' : ''}" data-tipo="verdaderoFalso">
+                            ✓ Verdadero/Falso
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'adivinanza' ? 'activo' : ''}" data-tipo="adivinanza">
+                            🎯 Adivinanza
+                        </button>
+                    </div>
+                    <div id="ejercicios-${idx}"></div>
+                `;
+                contenedor.appendChild(div);
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    cambiarTipoEjercicio(this.getAttribute('data-tipo'));
+                });
+            });
+        }
+
+        function renderizarEjercicio() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicios = unidad.ejercicios[tipoEjercicioActual] || [];
+            if (ejercicios.length === 0) return;
+
+            const ejercicio = ejercicios[indiceEjercicio];
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+
+            let html = `
+                <div class="contador">
+                    Pregunta ${indiceEjercicio + 1} de ${ejercicios.length}
+                </div>
+
+                <div class="ejercicio-container">
+                    <div class="ejercicio-titulo">
+                        ${tipoEjercicioActual === 'multipleChoice' ? '✓' : tipoEjercicioActual === 'verdaderoFalso' ? '⚖️' : '🎯'}
+                        ${unidad.nombre}
+                    </div>
+
+                    <div class="pregunta">
+                        <div class="pregunta-texto">${ejercicio.pregunta}</div>
+                        <div class="opciones" id="opciones-${indiceEjercicio}">
+            `;
+
+            if (tipoEjercicioActual === 'multipleChoice' || tipoEjercicioActual === 'adivinanza') {
+                ejercicio.opciones.forEach((opcion, idx) => {
+                    html += `
+                        <button class="opcion" data-idx="${idx}">
+                            ${String.fromCharCode(65 + idx)}) ${opcion}
+                        </button>
+                    `;
+                });
+            } else if (tipoEjercicioActual === 'verdaderoFalso') {
+                html += `
+                    <button class="verdadero-falso opcion" data-idx="true">
+                        ✓ Verdadero
+                    </button>
+                    <button class="verdadero-falso opcion" data-idx="false">
+                        ✗ Falso
+                    </button>
+                `;
+            }
+
+            html += `
+                        </div>
+                    </div>
+
+                    <div class="respuesta-info" id="respuesta-info">
+                        <h4>💡 Explicación:</h4>
+                        <p id="texto-explicacion"></p>
+                    </div>
+
+                    <div class="botones-ejercicio">
+                        <button class="btn btn-primario" id="btn-verificar">
+                            Verificar Respuesta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-siguiente" style="display:none;">
+                            Siguiente Pregunta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-reiniciar">
+                            Reiniciar Ejercicio
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            contenedor.innerHTML = html;
+
+            document.querySelectorAll('.opcion, .verdadero-falso').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        seleccionarOpcion(this.getAttribute('data-idx'));
+                    }
+                });
+            });
+
+            document.getElementById('btn-verificar').addEventListener('click', verificarRespuesta);
+            document.getElementById('btn-siguiente').addEventListener('click', siguientePregunta);
+            document.getElementById('btn-reiniciar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function seleccionarOpcion(indice) {
+            const botonesActuales = document.querySelectorAll('.opcion, .verdadero-falso');
+            botonesActuales.forEach(btn => btn.classList.remove('seleccionada'));
+
+            botonesActuales.forEach(btn => {
+                if (btn.getAttribute('data-idx') == indice) {
+                    btn.classList.add('seleccionada');
+                }
+            });
+
+            respuestasUsuario[indiceEjercicio] = indice;
+        }
+
+        function verificarRespuesta() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicio = unidad.ejercicios[tipoEjercicioActual][indiceEjercicio];
+            const respuestaUsuario = respuestasUsuario[indiceEjercicio];
+
+            if (respuestaUsuario === undefined) {
+                alert('Por favor selecciona una opción antes de verificar');
+                return;
+            }
+
+            const respuestaCorrecta = String(ejercicio.respuesta);
+            const opciones = document.querySelectorAll('.opcion, .verdadero-falso');
+
+            opciones.forEach(opcion => {
+                opcion.disabled = true;
+                opcion.style.cursor = 'not-allowed';
+
+                const idx = opcion.getAttribute('data-idx');
+
+                if (idx === respuestaCorrecta) {
+                    opcion.classList.add('correcta');
+                } else if (idx === String(respuestaUsuario)) {
+                    opcion.classList.add('incorrecta');
+                }
+            });
+
+            document.getElementById('texto-explicacion').textContent = ejercicio.explicacion;
+            document.getElementById('respuesta-info').classList.add('mostrar');
+
+            if (String(respuestaUsuario) === respuestaCorrecta) {
+                puntuacion += 10;
+            }
+
+            document.getElementById('btn-verificar').style.display = 'none';
+            document.getElementById('btn-siguiente').style.display = 'inline-block';
+        }
+
+        function siguientePregunta() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+
+            if (indiceEjercicio < totalPreguntas - 1) {
+                indiceEjercicio++;
+                renderizarEjercicio();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function mostrarResultados() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+            const porcentaje = Math.round((puntuacion / (totalPreguntas * 10)) * 100);
+
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+            contenedor.innerHTML = `
+                <div class="puntuacion">
+                    🎉 ¡Has completado el ejercicio!
+                    <br><br>
+                    Puntuación: ${puntuacion} de ${totalPreguntas * 10} puntos
+                    <br>
+                    Porcentaje: ${porcentaje}%
+                </div>
+
+                <div class="botones-ejercicio">
+                    <button class="btn btn-primario" id="btn-reintentar">
+                        Reintentar Ejercicio
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('btn-reintentar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function cambiarUnidad(index) {
+            unidadActual = index;
+            indiceEjercicio = 0;
+            tipoEjercicioActual = 'multipleChoice';
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, idx) => {
+                btn.classList.toggle('activo', idx === index);
+            });
+
+            document.querySelectorAll('.contenido-unidad').forEach((div, idx) => {
+                div.classList.toggle('activo', idx === index);
+            });
+
+            renderizarUnidades();
+            renderizarEjercicio();
+        }
+
+        function cambiarTipoEjercicio(tipo) {
+            tipoEjercicioActual = tipo;
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('activo'));
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-tipo') === tipo) {
+                    btn.classList.add('activo');
+                }
+            });
+
+            renderizarEjercicio();
+        }
+
+        function reiniciarEjercicio() {
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+            renderizarEjercicio();
+        }
+    </script>
+</body>
+</html>
